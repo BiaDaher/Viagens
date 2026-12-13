@@ -52,6 +52,9 @@ a{color:inherit}
 .cost{letter-spacing:1px;white-space:nowrap}.cost i{font-style:normal;opacity:.35}
 </style>
 <header class="band top"><div class="wrap">
+<style>.upd{display:flex;justify-content:flex-end;margin:calc(env(safe-area-inset-top,0px)) 0 14px}.upd button{display:inline-flex;align-items:center;gap:8px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:800;font-size:15px}.upd button:hover{border-color:#fff}.upd button[disabled]{opacity:.7}.upd svg{width:18px;height:18px}.upd button.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}</style>
+<div class="upd"><button id="upd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg><span>Atualizar app</span></button></div>
+
   <h1>Nossas próximas viagens</h1>
   <p>Bia e Davi, só os dois. Seis destinos e dezessete roteiros para escolher, cada um com mapa, dias em cada cidade, como chegar, o que fazer e dicas de segurança. Escolha um cartão-postal para abrir.</p>
   <nav class="cards" id="cards" aria-label="Destinos"></nav>
@@ -283,6 +286,17 @@ if (T.some(t => t.id === h)) cur = h;
 render(); table();
 }
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+<script>
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+document.getElementById("upd").addEventListener("click",async e=>{
+  const b=e.currentTarget,t=b.querySelector("span");b.disabled=true;b.classList.add("spin");t.textContent="Atualizando…";
+  try{
+    if(!navigator.onLine){t.textContent="Sem internet agora";b.classList.remove("spin");setTimeout(()=>{t.textContent="Atualizar app";b.disabled=false},2500);return}
+    const r=await (navigator.serviceWorker&&navigator.serviceWorker.getRegistration());if(r)await r.update().catch(()=>{});
+    if(window.caches){const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith("viagens-")).map(x=>caches.delete(x)))}
+  }catch(_){}
+  location.replace(location.pathname+"?v="+Date.now()+location.hash);
+});
+</script>
 </body>
 </html>
