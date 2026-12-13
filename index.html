@@ -258,7 +258,7 @@ function render() {
     <div class="row">${ic(p.modo)}<div><b>${i===0?'Chegada':'Como chegar'} · ${modo[p.modo]||''}</b>${esc(p.chegada)}</div></div>
     <div class="row">${ic('olho')}<div><b>O que tem de interessante</b>${esc(p.ver)}</div></div>
     ${p.dica?`<div class="row">${ic('dica')}<div><b>Dicas e segurança</b>${esc(p.dica)}</div></div>`:''}
-    <a class="foto" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.n.replace(/\(.*\)/,'') + ' ' + (t.id==='eua'?'USA':t.nome))}" target="_blank" rel="noopener">Ver fotos de ${esc(p.n)} ↗</a></div></article>`).join('');
+    <a class="foto" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.n.replace(/\(.*\)/,'').trim() + ' ' + ({eua:'EUA',italia:'Itália',escocia:'Escócia'}[t.id]||'') + ' paisagem')}" target="_blank" rel="noopener">Ver fotos de ${esc(p.n)} ↗</a></div></article>`).join('');
 }
 
 function table() {
