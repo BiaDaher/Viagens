@@ -44,7 +44,11 @@ a{color:inherit}
 .pc{display:flex;flex-direction:column;text-align:left;border:0;padding:0;border-radius:18px;overflow:hidden;background:var(--c);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .2s}
 .pc:hover{transform:translateY(-4px) rotate(-.6deg)}
 .pc[aria-current=true]{outline:4px solid #fff;outline-offset:3px}
-.pc svg{display:block;width:100%;height:auto;aspect-ratio:5/3}
+.col{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;aspect-ratio:5/3;background:rgba(0,0,0,.25)}
+.col figure{margin:0;position:relative;overflow:hidden}.col figure:first-child{grid-row:1/3}
+.col img{display:block;width:100%;height:100%;object-fit:cover}
+.col.big{border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);gap:4px}
+.col figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .tx{padding:14px 16px 16px}
 .pc h3{font-size:22px}
 .pc .s{font-size:14px;opacity:.9;margin-top:4px}
@@ -66,11 +70,11 @@ a{color:inherit}
 .hero h2{font-size:clamp(34px,5vw,52px);font-weight:800}
 .hero .sub{font-size:18px;font-weight:800;opacity:.9;margin-top:8px}
 .hero p{font-size:17px;max-width:56ch;margin:14px 0 0}
-.hero svg{width:100%;height:auto;border-radius:20px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .tab{border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:800}
 .tab[aria-selected=true]{background:#fff;color:var(--c)}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero svg{order:-1}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
 </style>
 <section class="band hero" id="hero" aria-live="polite"><div class="wrap">
   <div><h2 id="tNome"></h2><div class="sub" id="tSub"></div><p id="tIntro"></p>
@@ -162,6 +166,7 @@ td button:hover{text-decoration:underline}
   <div class="tools">Ordenar por: <button data-s="custo" aria-pressed="true">mais barato</button><button data-s="dias" aria-pressed="false">menos dias</button><button data-s="dest" aria-pressed="false">destino</button></div>
   <table class="stack"><thead><tr><th>Roteiro</th><th>Destino</th><th>Dias</th><th>Custo</th><th>Melhor época</th><th>Transporte</th></tr></thead><tbody id="tb"></tbody></table>
   <p class="note">Os dias não contam os voos internacionais (some 1 a 2 dias na ida e na volta). O custo é uma comparação geral de 1 (mais barato) a 6, saindo de Brasília: o preço real depende da época, da antecedência e do câmbio. Regras de visto e de entrada mudam, então confirme antes de comprar. Os links "Ver fotos" abrem uma busca de imagens fora desta página.</p>
+  <details class="note"><summary>Créditos das fotos</summary><p id="cred"></p></details>
 </div></section>
 
 <script>
@@ -184,7 +189,9 @@ nordicos: `<rect width="400" height="240" fill="#0b2e3b"/><path d="M0 90q100-60 
 japao: `<rect width="400" height="240" fill="#fde2ea"/><circle cx="310" cy="70" r="34" fill="#e8455f"/><path d="M60 190l100-120 100 120z" fill="#6a7bb0"/><path d="M130 105l30-35 30 35-15 8-15-8-15 8z" fill="#fff"/><rect y="186" width="400" height="54" fill="#b5174b"/><path d="M250 110h120M258 124h104M270 110v80M350 110v80" stroke="#c42b2b" stroke-width="10" stroke-linecap="round"/>${[[40,60],[70,40],[30,110],[360,160],[200,40],[100,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#f49ab3"/>`).join('')}`,
 oceania: `<rect width="400" height="240" fill="#ffc98b"/><circle cx="90" cy="70" r="32" fill="#fff1c9"/><rect y="170" width="400" height="70" fill="#2a9d8f"/><path d="M150 170l40-80 10 80zM185 170l50-100 15 100zM230 170l55-90 20 90zM280 170l40-60 10 60z" fill="#fff"/><path d="M140 170h200v10H140z" fill="#d9822b"/><path d="M0 200q30-8 60 0t60 0 60 0 60 0 60 0 60 0" stroke="#bfe8e2" stroke-width="3" fill="none"/>`
 };
-const art = (id, big) => `<svg viewBox="0 0 400 240" role="img" aria-label="Ilustração" ${big?'':''}>${ART[id]}</svg>`;
+const PH = {"eua0":"img/eua0.jpg","eua1":"img/eua1.jpg","eua2":"img/eua2.jpg","italia0":"img/italia0.jpg","italia1":"img/italia1.jpg","italia2":"img/italia2.jpg","escocia0":"img/escocia0.jpg","escocia1":"img/escocia1.jpg","escocia2":"img/escocia2.jpg","nordicos0":"img/nordicos0.jpg","nordicos1":"img/nordicos1.jpg","nordicos2":"img/nordicos2.jpg","japao0":"img/japao0.jpg","japao1":"img/japao1.jpg","japao2":"img/japao2.jpg","oceania0":"img/oceania0.jpg","oceania1":"img/oceania1.jpg","oceania2":"img/oceania2.jpg"};
+const CR = {"eua0":{"file":"Golden_Gate_Bridge_as_seen_from_Battery_East.jpg","label":"Golden Gate, San Francisco"},"eua1":{"file":"Monument_Valley,_Utah,_USA_(23611451292).jpg","label":"Monument Valley"},"eua2":{"file":"Bixby_Creek_Bridge,_California,_USA_-_May_2013.jpg","label":"Bixby Bridge, Big Sur"},"italia0":{"file":"Colosseo_2020.jpg","label":"Coliseu, Roma"},"italia1":{"file":"Positano_Sunset.JPG","label":"Positano"},"italia2":{"file":"View_of_the_Grand_Canal_from_Rialto_to_Ca'Foscari.jpg","label":"Grande Canal, Veneza"},"escocia0":{"file":"Eilean_Donan_Castle,_Scotland_-_Jan_2011.jpg","label":"Castelo Eilean Donan"},"escocia1":{"file":"The_Storr_by_Grinner.jpg","label":"Old Man of Storr, Skye"},"escocia2":{"file":"Edinburgh_Castle_from_Esplanade_20211019.jpg","label":"Castelo de Edimburgo"},"nordicos0":{"file":"Geirangerfjord_.jpg","label":"Geirangerfjord, Noruega"},"nordicos1":{"file":"The_Nyhavn_Canal_3.jpg","label":"Nyhavn, Copenhague"},"nordicos2":{"file":"Kirkjufell_in_Iceland.jpg","label":"Kirkjufell, Islândia"},"japao0":{"file":"View_of_Mount_Fuji_from_Ōwakudani_20211202.jpg","label":"Monte Fuji"},"japao1":{"file":"Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg","label":"Fushimi Inari, Kyoto"},"japao2":{"file":"광화문_월대.jpg","label":"Gwanghwamun, Seul"},"oceania0":{"file":"Sydney_opera_house_side_view.jpg","label":"Opera House, Sydney"},"oceania1":{"file":"Milford_Sound_(New_Zealand).JPG","label":"Milford Sound"},"oceania2":{"file":"The_Twelve_Apostles_2011.jpg","label":"Doze Apóstolos"}};
+const art = (id, big) => `<div class="col${big?' big':''}">${[0,1,2].map(i => `<figure><img src="${PH[id+i]}" alt="${esc(CR[id+i].label)}" loading="${big?'eager':'lazy'}" decoding="async">${big?`<figcaption>${esc(CR[id+i].label)}</figcaption>`:''}</figure>`).join('')}</div>`;
 
 const ICON = {
 voo: '<path d="M2 16l20-6-20-6 4 6-4 6zM6 10h8"/>',
@@ -284,6 +291,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 const h = location.hash.slice(1);
 if (T.some(t => t.id === h)) cur = h;
 render(); table();
+$('#cred').innerHTML = 'Fotos do Wikimedia Commons, com licenças livres: ' + Object.values(CR).map(c => `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.file)}" target="_blank" rel="noopener">${esc(c.label)}</a>`).join(' · ') + '.';
 }
 </script>
 <script>
